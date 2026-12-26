@@ -22,31 +22,19 @@ If an app has a minimum or maximum window size, Snap cannot go past that limit.
 
 Snap animates each move. If **Reduce Motion** is on in macOS, the window moves immediately.
 
-## Requirements
-
-- macOS 13 or later
-- Xcode 16 or later, or a Swift 6 toolchain, to build the app
-
 ## Install
 
-There is no download. Build the app from the source:
+Snap needs macOS 13 or later. It runs on Apple silicon and Intel.
 
-1. Clone the repository:
+1. Download `Snap.zip` from the [latest release](https://github.com/kayluhb/snap/releases/latest).
+2. Open the zip file. Then move Snap to your Applications folder.
+3. Open Snap. macOS blocks it, because Apple did not notarize this app.
+4. Close the message. Do not move Snap to the Trash.
+5. Open **System Settings > Privacy & Security**.
+6. Find the message about Snap, then click **Open Anyway**.
+7. When macOS asks, give Snap the permission to control windows.
 
-   ```sh
-   git clone https://github.com/kayluhb/snap.git
-   cd snap
-   ```
-
-2. Build the app:
-
-   ```sh
-   ./build.sh
-   ```
-
-3. Move `build/Snap.app` to your Applications folder.
-4. Open Snap. macOS asks you to give Snap permission to control windows.
-5. Give Snap the permission in System Settings.
+You do steps 3 to 6 one time for each download. If you do not want to use the download, [build the app](#build) from the source.
 
 To start Snap when you log in, select **Launch at Login** in the Snap menu.
 
@@ -57,7 +45,22 @@ Snap uses the macOS Accessibility API to move windows. It cannot move windows wi
 - On macOS 27.3 and later, the setting is in **Privacy & Security > System & App Protection Override**.
 - On earlier versions, the setting is in **Privacy & Security > Accessibility**.
 
-The build script does not use a developer certificate to sign the app. Thus, macOS can ask for the permission again after each build. If Snap is in the list but does not move windows, remove it from the list. Then add it again.
+If Snap is in the list but does not move windows, remove it from the list. Then add it again.
+
+## Build
+
+You need Xcode 16 or later.
+
+```sh
+git clone https://github.com/kayluhb/snap.git
+cd snap
+./scripts/create-signing-cert.sh
+./build.sh
+```
+
+The first script creates a certificate in your login keychain. It is optional, and you run it one time. Without the certificate, macOS can ask for the permission again after each build.
+
+The app is in `build/Snap.app`.
 
 ## Development
 
@@ -79,6 +82,8 @@ To change the icon, edit the script. Then run this command from the repository r
 ```sh
 swift scripts/make-icon.swift
 ```
+
+To publish a release, change the version in `Info.plist`. Commit and push the change, then run `./scripts/release.sh`.
 
 ## License
 
