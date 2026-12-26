@@ -24,7 +24,12 @@ Snap animates each move. If **Reduce Motion** is on in macOS, the window moves i
 
 ## Install
 
-Snap needs macOS 13 or later. It runs on Apple silicon and Intel.
+Snap needs macOS 13 or later. It runs on Apple silicon and Intel. There are two ways to install it:
+
+- [Download the app](#download-the-app). This is the fastest way, but macOS blocks the app the first time.
+- [Build the app from source](#build-the-app-from-source). You need Xcode, but macOS does not block the app.
+
+### Download the app
 
 1. Download `Snap.zip` from the [latest release](https://github.com/kayluhb/snap/releases/latest).
 2. Open the zip file. Then move Snap to your Applications folder.
@@ -34,9 +39,37 @@ Snap needs macOS 13 or later. It runs on Apple silicon and Intel.
 6. Find the message about Snap, then click **Open Anyway**.
 7. When macOS asks, give Snap the permission to control windows.
 
-You do steps 3 to 6 one time for each download. If you do not want to use the download, [build the app](#build) from the source.
+You do steps 3 to 6 one time for each download.
 
-To start Snap when you log in, select **Launch at Login** in the Snap menu.
+### Build the app from source
+
+You need Xcode 16 or later.
+
+1. Clone the repository:
+
+   ```sh
+   git clone https://github.com/kayluhb/snap.git
+   cd snap
+   ```
+
+2. Optional: create a certificate in your login keychain. You do this step one time. Without the certificate, macOS can ask for the permission again after each build.
+
+   ```sh
+   ./scripts/create-signing-cert.sh
+   ```
+
+3. Build the app:
+
+   ```sh
+   ./build.sh
+   ```
+
+4. Move `build/Snap.app` to your Applications folder.
+5. Open Snap. When macOS asks, give Snap the permission to control windows.
+
+### Start Snap when you log in
+
+Select **Launch at Login** in the Snap menu.
 
 ### Permission
 
@@ -46,21 +79,6 @@ Snap uses the macOS Accessibility API to move windows. It cannot move windows wi
 - On earlier versions, the setting is in **Privacy & Security > Accessibility**.
 
 If Snap is in the list but does not move windows, remove it from the list. Then add it again.
-
-## Build
-
-You need Xcode 16 or later.
-
-```sh
-git clone https://github.com/kayluhb/snap.git
-cd snap
-./scripts/create-signing-cert.sh
-./build.sh
-```
-
-The first script creates a certificate in your login keychain. It is optional, and you run it one time. Without the certificate, macOS can ask for the permission again after each build.
-
-The app is in `build/Snap.app`.
 
 ## Development
 
