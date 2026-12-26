@@ -60,14 +60,15 @@ You need Xcode 16 or later.
    ./scripts/create-signing-cert.sh
    ```
 
-3. Build the app:
+3. Build the app, install it in your Applications folder and open it:
 
    ```sh
-   ./build.sh
+   ./scripts/install.sh
    ```
 
-4. Move `build/Snap.app` to your Applications folder.
-5. Open Snap. When macOS asks, give Snap the permission to control windows.
+4. When macOS asks, give Snap the permission to control windows.
+
+To install a new version after you change the code, run `./scripts/install.sh` again. It replaces the installed copy. To build the app without installing it, run `./build.sh`.
 
 ### Start Snap when you log in
 
