@@ -23,13 +23,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuWillOpen(_: NSMenu) {
-        permissionItem.title = AXIsProcessTrusted() ? "Permission Settings…" : "Enable WindowSnap…"
+        permissionItem.title = AXIsProcessTrusted() ? "Permission Settings…" : "Enable Snap…"
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
     }
 
     private func buildMenu() {
         statusItem.button?.image = NSImage(
-            systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "WindowSnap"
+            systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Snap"
         )
         let menu = NSMenu()
         menu.delegate = self
@@ -45,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(permissionItem)
         loginItem.target = self
         menu.addItem(loginItem)
-        menu.addItem(NSMenuItem(title: "Quit WindowSnap", action: #selector(NSApplication.terminate), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit Snap", action: #selector(NSApplication.terminate), keyEquivalent: "q"))
         statusItem.menu = menu
     }
 
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let url = URL(string: address), NSWorkspace.shared.open(url) else {
             showAlert(
                 "Could not open System Settings",
-                "Open Privacy & Security > System & App Protection Override and add WindowSnap."
+                "Open Privacy & Security > System & App Protection Override and add Snap."
             )
             return
         }

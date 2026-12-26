@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "WindowSnap",
+    name: "Snap",
     platforms: [.macOS(.v13)],
     targets: [
         .target(name: "SnapCore"),
-        .executableTarget(name: "WindowSnap", dependencies: ["SnapCore"]),
+        .executableTarget(name: "Snap", dependencies: ["SnapCore"]),
         .testTarget(name: "SnapCoreTests", dependencies: ["SnapCore"]),
     ]
 )
