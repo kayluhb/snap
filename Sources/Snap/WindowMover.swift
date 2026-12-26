@@ -47,7 +47,7 @@ enum WindowMover {
         if hadEnhancedUserInterface { setEnhancedUserInterface(false, of: appElement) }
         let move = Move(
             app: appElement, window: window, start: start,
-            target: action.nextFrame(from: current, in: area), area: area,
+            target: action.nextFrame(from: current, in: area, stageStripEdge: StageManager.stripEdge), area: area,
             hadEnhancedUserInterface: hadEnhancedUserInterface, actualSize: start.size
         )
         guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {

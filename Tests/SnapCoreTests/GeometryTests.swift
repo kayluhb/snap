@@ -111,6 +111,43 @@ func leftStartsAtHalfWhenNotDockedLeft(current: CGRect) {
 }
 
 @Test(arguments: [area, leftHalf, rightHalf])
-func fullDoesNotCycle(current: CGRect) {
+func fullDoesNotCycleWithoutAStageStrip(current: CGRect) {
     #expect(SnapAction.full.nextFrame(from: current, in: area) == area)
+}
+
+private let besideLeftStrip = CGRect(x: 290, y: 25, width: 811, height: 800)
+private let besideRightStrip = CGRect(x: 100, y: 25, width: 811, height: 800)
+
+@Test(arguments: [
+    (CGRect(x: 300, y: 100, width: 400, height: 300), CGRectEdge.minXEdge, besideLeftStrip), // floating
+    (CGRect.zero, .minXEdge, besideLeftStrip),
+    (leftHalf, .minXEdge, besideLeftStrip),
+    (rightTwoThirds, .minXEdge, besideLeftStrip),
+    (besideLeftStrip, .minXEdge, area),
+    (area, .minXEdge, besideLeftStrip),
+    (rightHalf, .maxXEdge, besideRightStrip),
+    (leftTwoThirds, .maxXEdge, besideRightStrip),
+    (besideRightStrip, .maxXEdge, area),
+    (area, .maxXEdge, besideRightStrip),
+])
+func fullAlternatesWhenThereIsAStageStrip(current: CGRect, stripEdge: CGRectEdge, expected: CGRect) {
+    #expect(SnapAction.full.nextFrame(from: current, in: area, stageStripEdge: stripEdge) == expected)
+}
+
+@Test(arguments: [
+    CGRect(x: 290, y: 25, width: 800, height: 785), // the app rounds its size down
+    CGRect(x: 201, y: 25, width: 900, height: 800), // the app has a minimum width
+])
+func fullCoversTheStripWhenTheAppLimitsItsSize(current: CGRect) {
+    #expect(SnapAction.full.nextFrame(from: current, in: area, stageStripEdge: .minXEdge) == area)
+}
+
+@Test func sidesStartAtHalfAfterFillingBesideTheStrip() {
+    #expect(SnapAction.right.nextFrame(from: besideLeftStrip, in: area, stageStripEdge: .minXEdge) == rightHalf)
+    #expect(SnapAction.left.nextFrame(from: besideRightStrip, in: area, stageStripEdge: .maxXEdge) == leftHalf)
+}
+
+@Test func sidesStillCycleWhenThereIsAStageStrip() {
+    #expect(SnapAction.right.nextFrame(from: rightTwoThirds, in: area, stageStripEdge: .minXEdge) == rightThird)
+    #expect(SnapAction.left.nextFrame(from: leftHalf, in: area, stageStripEdge: .minXEdge) == leftTwoThirds)
 }

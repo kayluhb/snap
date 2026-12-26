@@ -18,6 +18,8 @@ These actions are also in the Snap menu in the menu bar.
 
 The first left or right shortcut makes the window half of the screen width. Press the same shortcut again to change the width. The widths are 1/2, 2/3 and 1/3, in that order.
 
+If Stage Manager is on, the first `⌘⌥⇧F` keeps the strip of recent apps visible. Press it again to cover the strip. More presses alternate between the two sizes. If Stage Manager hides the recent apps, the window always fills the screen.
+
 If an app has a minimum or maximum window size, Snap cannot go past that limit.
 
 Snap animates each move. If **Reduce Motion** is on in macOS, the window moves immediately.
