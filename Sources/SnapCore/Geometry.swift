@@ -6,7 +6,7 @@ public enum SnapAction: UInt32, CaseIterable, Sendable {
     case right
 
     /// The parts of the screen width that repeated left or right snaps cycle through, in order.
-    private static let cycleFractions: [CGFloat] = [1 / 4, 1 / 2, 3 / 4]
+    private static let cycleFractions: [CGFloat] = [1 / 3, 1 / 2, 2 / 3]
     /// How far off a docked window may be. Terminals, for example, round their size to whole characters.
     private static let dockTolerance: CGFloat = 32
 

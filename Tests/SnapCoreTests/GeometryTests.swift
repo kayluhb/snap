@@ -44,14 +44,14 @@ private let area = CGRect(x: 100, y: 25, width: 1001, height: 800)
     #expect(tooWide == area.origin)
 }
 
-private let rightQuarter = CGRect(x: 850, y: 25, width: 251, height: 800)
+private let rightThird = CGRect(x: 767, y: 25, width: 334, height: 800)
 private let rightHalf = CGRect(x: 600, y: 25, width: 501, height: 800)
-private let rightThreeQuarters = CGRect(x: 350, y: 25, width: 751, height: 800)
+private let rightTwoThirds = CGRect(x: 433, y: 25, width: 668, height: 800)
 
 @Test(arguments: [
-    (rightQuarter, rightHalf),
-    (rightHalf, rightThreeQuarters),
-    (rightThreeQuarters, rightQuarter),
+    (rightThird, rightHalf),
+    (rightHalf, rightTwoThirds),
+    (rightTwoThirds, rightThird),
 ])
 func rightCyclesWhenDockedRight(current: CGRect, expected: CGRect) {
     #expect(SnapAction.right.nextFrame(from: current, in: area) == expected)
@@ -59,7 +59,7 @@ func rightCyclesWhenDockedRight(current: CGRect, expected: CGRect) {
 
 @Test(arguments: [
     CGRect(x: 300, y: 100, width: 400, height: 300), // floating
-    CGRect(x: 850, y: 300, width: 251, height: 300), // at the right edge, but not full height
+    CGRect(x: 767, y: 300, width: 334, height: 300), // at the right edge, but not full height
     CGRect(x: 100, y: 25, width: 500, height: 800), // left half
     area, // full
     CGRect.zero,
@@ -68,8 +68,8 @@ func rightStartsAtHalfWhenNotDockedRight(current: CGRect) {
     #expect(SnapAction.right.nextFrame(from: current, in: area) == rightHalf)
 }
 
-@Test func rightCyclesPastAWindowThatCannotShrinkToAQuarter() {
-    let minimumWidth = CGRect(x: 751, y: 25, width: 350, height: 800)
+@Test func rightCyclesPastAWindowThatCannotShrinkToAThird() {
+    let minimumWidth = CGRect(x: 701, y: 25, width: 400, height: 800)
 
     #expect(SnapAction.right.nextFrame(from: minimumWidth, in: area) == rightHalf)
 }
@@ -77,23 +77,23 @@ func rightStartsAtHalfWhenNotDockedRight(current: CGRect) {
 @Test func rightCyclesPastAMinimumWidthAboveHalf() {
     let minimumWidth = CGRect(x: 501, y: 25, width: 600, height: 800)
 
-    #expect(SnapAction.right.nextFrame(from: minimumWidth, in: area) == rightThreeQuarters)
+    #expect(SnapAction.right.nextFrame(from: minimumWidth, in: area) == rightTwoThirds)
 }
 
 @Test func rightCyclesWhenTheAppRoundsItsSizeDown() {
     let roundedHalf = CGRect(x: 600, y: 25, width: 494, height: 785)
 
-    #expect(SnapAction.right.nextFrame(from: roundedHalf, in: area) == rightThreeQuarters)
+    #expect(SnapAction.right.nextFrame(from: roundedHalf, in: area) == rightTwoThirds)
 }
 
-private let leftQuarter = CGRect(x: 100, y: 25, width: 250, height: 800)
+private let leftThird = CGRect(x: 100, y: 25, width: 333, height: 800)
 private let leftHalf = CGRect(x: 100, y: 25, width: 500, height: 800)
-private let leftThreeQuarters = CGRect(x: 100, y: 25, width: 750, height: 800)
+private let leftTwoThirds = CGRect(x: 100, y: 25, width: 667, height: 800)
 
 @Test(arguments: [
-    (leftQuarter, leftHalf),
-    (leftHalf, leftThreeQuarters),
-    (leftThreeQuarters, leftQuarter),
+    (leftThird, leftHalf),
+    (leftHalf, leftTwoThirds),
+    (leftTwoThirds, leftThird),
 ])
 func leftCyclesWhenDockedLeft(current: CGRect, expected: CGRect) {
     #expect(SnapAction.left.nextFrame(from: current, in: area) == expected)
@@ -101,7 +101,7 @@ func leftCyclesWhenDockedLeft(current: CGRect, expected: CGRect) {
 
 @Test(arguments: [
     CGRect(x: 300, y: 100, width: 400, height: 300), // floating
-    CGRect(x: 100, y: 300, width: 250, height: 300), // at the left edge, but not full height
+    CGRect(x: 100, y: 300, width: 333, height: 300), // at the left edge, but not full height
     rightHalf,
     area, // full
     CGRect.zero,

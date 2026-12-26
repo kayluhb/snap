@@ -12,7 +12,7 @@ Snap is a small macOS menu bar app. It moves the active window to a part of the 
 
 These actions are also in the Snap menu in the menu bar.
 
-The first left or right shortcut makes the window half of the screen width. Press the same shortcut again to change the width. The widths are 1/2, 3/4 and 1/4, in that order.
+The first left or right shortcut makes the window half of the screen width. Press the same shortcut again to change the width. The widths are 1/2, 2/3 and 1/3, in that order.
 
 If an app has a minimum or maximum window size, Snap cannot go past that limit.
 
