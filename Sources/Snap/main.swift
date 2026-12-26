@@ -106,8 +106,8 @@ private extension SnapAction {
     var title: String {
         switch self {
         case .full: "Full"
-        case .left: "Left Half"
-        case .right: "Right Half"
+        case .left: "Left"
+        case .right: "Right"
         }
     }
 
