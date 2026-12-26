@@ -29,7 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func buildMenu() {
         statusItem.button?.image = NSImage(
-            systemSymbolName: "rectangle.split.2x1", accessibilityDescription: "Snap"
+            systemSymbolName: "rectangle.lefthalf.filled", accessibilityDescription: "Snap"
         )
         let menu = NSMenu()
         menu.delegate = self
