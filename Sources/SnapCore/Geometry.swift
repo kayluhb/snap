@@ -1,5 +1,16 @@
 import CoreGraphics
 
+/// How far off a docked window may be. Terminals, for example, round their size to whole characters.
+private let dockTolerance: CGFloat = 32
+
+private func isNear(_ first: CGFloat, _ second: CGFloat) -> Bool {
+    abs(first - second) <= dockTolerance
+}
+
+private func hasSameHeight(_ first: CGRect, _ second: CGRect) -> Bool {
+    isNear(first.minY, second.minY) && isNear(first.maxY, second.maxY)
+}
+
 public enum SnapAction: UInt32, CaseIterable, Sendable {
     case full = 1
     case left
@@ -7,8 +18,6 @@ public enum SnapAction: UInt32, CaseIterable, Sendable {
 
     /// The parts of the screen width that repeated left or right snaps cycle through, in order.
     private static let cycleFractions: [CGFloat] = [1 / 3, 1 / 2, 2 / 3]
-    /// How far off a docked window may be. Terminals, for example, round their size to whole characters.
-    private static let dockTolerance: CGFloat = 32
     /// The width that Full keeps free for the Stage Manager strip. macOS does not report the real width.
     private static let stageStripWidth: CGFloat = 190
 
@@ -33,15 +42,15 @@ public enum SnapAction: UInt32, CaseIterable, Sendable {
         guard !isBesideStrip, isDocked(current, in: area) else { return frame(in: area) }
         let steps = Self.cycleFractions.map { frame(in: area, fraction: $0) }
         // Compare widths instead of matching a step, because an app's minimum width can fall between steps.
-        return steps.first { $0.width > current.width + Self.dockTolerance } ?? steps[0]
+        return steps.first { $0.width > current.width + dockTolerance } ?? steps[0]
     }
 
     private func isDocked(_ window: CGRect, in area: CGRect) -> Bool {
         guard Self.fillsOnlyHeight(window, of: area) else { return false }
         switch self {
         case .full: return false
-        case .left: return Self.isNear(window.minX, area.minX)
-        case .right: return Self.isNear(window.maxX, area.maxX)
+        case .left: return isNear(window.minX, area.minX)
+        case .right: return isNear(window.maxX, area.maxX)
         }
     }
 
@@ -59,11 +68,7 @@ public enum SnapAction: UInt32, CaseIterable, Sendable {
     }
 
     private static func fillsOnlyHeight(_ window: CGRect, of area: CGRect) -> Bool {
-        isNear(window.minY, area.minY) && isNear(window.maxY, area.maxY) && !isNear(window.width, area.width)
-    }
-
-    private static func isNear(_ first: CGFloat, _ second: CGFloat) -> Bool {
-        abs(first - second) <= dockTolerance
+        hasSameHeight(window, area) && !isNear(window.width, area.width)
     }
 }
 
@@ -89,4 +94,14 @@ public func adjustedOrigin(target: CGRect, actualSize: CGSize, area: CGRect) -> 
         x: max(area.minX, min(target.minX, area.maxX - actualSize.width)),
         y: max(area.minY, min(target.minY, area.maxY - actualSize.height))
     )
+}
+
+/// Whether a move changes only the width of a window and leaves its right edge in place.
+public func movesOnlyLeftEdge(from start: CGRect, to target: CGRect) -> Bool {
+    hasSameHeight(start, target) && isNear(start.maxX, target.maxX)
+}
+
+/// `frame` with a different width and the same right edge.
+public func rightAligned(_ frame: CGRect, width: CGFloat) -> CGRect {
+    CGRect(x: frame.maxX - width, y: frame.minY, width: width, height: frame.height)
 }

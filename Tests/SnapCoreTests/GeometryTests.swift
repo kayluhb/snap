@@ -151,3 +151,31 @@ func fullCoversTheStripWhenTheAppLimitsItsSize(current: CGRect) {
     #expect(SnapAction.right.nextFrame(from: rightTwoThirds, in: area, stageStripEdge: .minXEdge) == rightThird)
     #expect(SnapAction.left.nextFrame(from: leftHalf, in: area, stageStripEdge: .minXEdge) == leftTwoThirds)
 }
+
+@Test(arguments: [
+    (area, besideLeftStrip),
+    (besideLeftStrip, area),
+    (rightHalf, rightTwoThirds),
+    (CGRect(x: 290, y: 25, width: 804, height: 785), area), // the app rounds its size down
+])
+func onlyTheLeftEdgeMovesWhenTheRightEdgeIsShared(start: CGRect, target: CGRect) {
+    #expect(movesOnlyLeftEdge(from: start, to: target))
+}
+
+@Test(arguments: [
+    (area, besideRightStrip),
+    (leftHalf, area),
+    (leftHalf, rightHalf),
+    (CGRect(x: 701, y: 25, width: 400, height: 300), area), // at the right edge, but not full height
+    (CGRect.zero, area),
+])
+func otherEdgesMoveToo(start: CGRect, target: CGRect) {
+    #expect(!movesOnlyLeftEdge(from: start, to: target))
+}
+
+@Test(arguments: [(900, 201), (811, 290), (804, 297)] as [(CGFloat, CGFloat)])
+func rightAlignedFrameKeepsTheRightEdge(width: CGFloat, expectedX: CGFloat) {
+    let aligned = rightAligned(besideLeftStrip, width: width)
+
+    #expect(aligned == CGRect(x: expectedX, y: 25, width: width, height: 800))
+}

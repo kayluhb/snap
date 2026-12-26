@@ -20,6 +20,8 @@ enum WindowMover {
         let hadEnhancedUserInterface: Bool
         let startTime = CACurrentMediaTime()
         var actualSize: CGSize
+
+        var keepsRightEdge: Bool { movesOnlyLeftEdge(from: start, to: target) }
     }
 
     private static var activeMove: Move?
@@ -80,6 +82,12 @@ enum WindowMover {
         let next = animatedFrame(from: move.start, to: move.target, progress: progress)
         // A window can start partly off screen. Including its start keeps it from jumping on the first step.
         let bounds = move.area.union(move.start)
+        guard !move.keepsRightEdge else {
+            // Whole points, so that rounding in the app does not move the right edge.
+            let pinned = rightAligned(move.target, width: next.width.rounded())
+            activeMove?.actualSize = resizeKeepingRightEdge(move, to: pinned, in: bounds)
+            return
+        }
         setPosition(adjustedOrigin(target: next, actualSize: move.actualSize, area: bounds), of: move.window)
         setSize(next.size, of: move.window)
         activeMove?.actualSize = frame(of: move.window)?.size ?? next.size
@@ -106,6 +114,10 @@ enum WindowMover {
     /// Puts the window exactly at its target.
     private static func finish(_ move: Move) {
         defer { restoreEnhancedUserInterface(after: move) }
+        guard !move.keepsRightEdge else {
+            _ = resizeKeepingRightEdge(move, to: move.target, in: move.area)
+            return
+        }
         // Size is set twice: macOS limits the first resize to what fits at the old position.
         setSize(move.target.size, of: move.window)
         setPosition(move.target.origin, of: move.window)
@@ -115,6 +127,22 @@ enum WindowMover {
         let origin = adjustedOrigin(target: move.target, actualSize: actual.size, area: move.area)
         guard origin != actual.origin else { return }
         setPosition(origin, of: move.window)
+    }
+
+    /// Changes the width while the right edge stays in place. Returns the size that the app accepted.
+    /// Position and size change separately. In this order the right edge goes past `frame`, not short of it,
+    /// so no gap shows between the two changes.
+    private static func resizeKeepingRightEdge(_ move: Move, to frame: CGRect, in bounds: CGRect) -> CGSize {
+        if frame.width > move.actualSize.width { setSize(frame.size, of: move.window) }
+        setPosition(frame.origin, of: move.window)
+        // When the window grows, macOS can limit the first resize to what fits at the old position.
+        setSize(frame.size, of: move.window)
+
+        guard let actual = self.frame(of: move.window) else { return frame.size }
+        let aligned = rightAligned(frame, width: actual.width)
+        let origin = adjustedOrigin(target: aligned, actualSize: actual.size, area: bounds)
+        if origin != actual.origin { setPosition(origin, of: move.window) }
+        return actual.size
     }
 
     private static func restoreEnhancedUserInterface(after move: Move) {
